@@ -61,6 +61,17 @@ Microservices-Task-Praveen_Reddy/
 │   └── docker-compose.yml
 │
 ├── screenshots/
+│   ├── create-order-post.png
+│   ├── docker-containers.png
+│   ├── docker-desktop-containers.png
+│   ├── docker-network.png
+│   ├── gateway-get-apis.png
+│   ├── health-checks.png
+│   ├── order-details.png
+│   └── verify-order.png
+│
+├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
