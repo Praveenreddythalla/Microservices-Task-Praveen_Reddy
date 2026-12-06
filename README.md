@@ -4,167 +4,239 @@
 
 This project demonstrates the containerization and deployment of four Node.js microservices using Docker and Docker Compose.
 
-The application consists of the following services:
+The application consists of:
 
 - User Service
 - Product Service
 - Order Service
 - Gateway Service
 
-Each microservice runs independently in its own Docker container. Docker Compose is used to manage all containers through a shared Docker bridge network.
+Each service runs independently in its own Docker container. Docker Compose manages all four containers through a shared Docker bridge network.
 
 ## Technologies Used
 
 - Node.js 20 Alpine
+- Express.js
 - Docker
 - Docker Compose
 - Docker Bridge Network
+- Axios
 - npm
 
 ## Service Configuration
 
-| Service | Port | Endpoint |
+| Service | Port | Main Endpoints |
 |---|---:|---|
-| User Service | 3000 | `/users` |
-| Product Service | 3001 | `/products` |
-| Order Service | 3002 | `/orders` |
-| Gateway Service | 3003 | `/api` |
+| User Service | 3000 | `/health`, `/users` |
+| Product Service | 3001 | `/health`, `/products` |
+| Order Service | 3002 | `/health`, `/orders` |
+| Gateway Service | 3003 | `/health`, `/api/users`, `/api/products`, `/api/orders` |
 
 ## Project Structure
 
 ```text
-Microservices/
+Microservices-Task-Praveen_Reddy/
 │
-├── user-service/
-│   ├── Dockerfile
-│   ├── package.json
-│   └── source files
+├── Microservices/
+│   ├── user-service/
+│   │   ├── Dockerfile
+│   │   ├── package.json
+│   │   └── app.js
+│   │
+│   ├── product-service/
+│   │   ├── Dockerfile
+│   │   ├── package.json
+│   │   └── app.js
+│   │
+│   ├── order-service/
+│   │   ├── Dockerfile
+│   │   ├── package.json
+│   │   └── app.js
+│   │
+│   ├── gateway-service/
+│   │   ├── Dockerfile
+│   │   ├── package.json
+│   │   └── app.js
+│   │
+│   └── docker-compose.yml
 │
-├── product-service/
-│   ├── Dockerfile
-│   ├── package.json
-│   └── source files
-│
-├── order-service/
-│   ├── Dockerfile
-│   ├── package.json
-│   └── source files
-│
-├── gateway-service/
-│   ├── Dockerfile
-│   ├── package.json
-│   └── source files
-│
-└── docker-compose.yml
+├── screenshots/
+└── README.md
 ```
 
 ## Docker Implementation
 
-Each microservice has a separate Dockerfile.
+Each microservice has its own Dockerfile.
 
-The Dockerfiles use Node.js 20 Alpine as the base image and perform the following operations:
+The Dockerfiles perform the following operations:
 
-1. Set `/app` as the working directory.
-2. Copy `package.json`.
-3. Install dependencies using `npm install`.
-4. Copy application source code.
-5. Expose the respective service port.
-6. Start the application using `npm start`.
+1. Use Node.js 20 Alpine as the base image.
+2. Set `/app` as the working directory.
+3. Copy `package.json`.
+4. Install dependencies using `npm install`.
+5. Copy application source code.
+6. Expose the respective service port.
+7. Start the application using `npm start`.
 
 ## Docker Network
 
-All four containers are connected through a shared Docker bridge network:
+All four containers are connected through a shared Docker bridge network.
 
-`microservices-network`
+**Network:** `microservices-network`
 
-This network allows the microservices to communicate with each other using their Docker Compose service names.
+Services communicate internally using Docker Compose service names rather than container IP addresses.
+
+For example, the Gateway Service communicates with:
+- `http://user-service:3000`
+- `http://product-service:3001`
+- `http://order-service:3002`
 
 ## Build and Start Services
 
-Open a terminal in the Microservices project directory and execute:
+Open PowerShell in the project directory and execute:
 
-```bash
+```powershell
+cd Microservices
 docker compose up --build
 ```
 
-This command builds the Docker images and starts all four containers.
+This builds the Docker images and starts all four containers.
 
 ## Verify Running Containers
 
-To check the container status:
-
-```bash
+```powershell
 docker ps
 ```
+
+## Health Check Testing
+
+```powershell
+curl.exe http://localhost:3000/health
+curl.exe http://localhost:3001/health
+curl.exe http://localhost:3002/health
+curl.exe http://localhost:3003/health
+```
+
+Each service returns its respective healthy status.
 
 ## API Endpoint Testing
 
 ### 1. User Service
 
-```bash
-curl http://localhost:3000/users
+```powershell
+curl.exe http://localhost:3000/users
 ```
 
 ### 2. Product Service
 
-```bash
-curl http://localhost:3001/products
+```powershell
+curl.exe http://localhost:3001/products
 ```
 
 ### 3. Order Service
 
-```bash
-curl http://localhost:3002/orders
+```powershell
+curl.exe http://localhost:3002/orders
 ```
 
 ### 4. Gateway Service
 
-**Users**
+**Get Users**
 
-```bash
-curl http://localhost:3003/api/users
+```powershell
+curl.exe http://localhost:3003/api/users
 ```
 
-**Products**
+**Get Products**
 
-```bash
-curl http://localhost:3003/api/products
+```powershell
+curl.exe http://localhost:3003/api/products
 ```
 
-**Orders**
+**Get Orders**
 
-```bash
-curl http://localhost:3003/api/orders
+```powershell
+curl.exe http://localhost:3003/api/orders
 ```
 
-You can also access these endpoints directly through your web browser.
+### 5. Create an Order (POST)
+
+The Gateway Service forwards the order creation request to the Order Service.
+
+```powershell
+$body = '{"userId":1,"productId":1}'
+
+Invoke-RestMethod -Uri "http://localhost:3003/api/orders" -Method Post -ContentType "application/json" -Body $body
+```
+
+Verify the created order:
+
+```powershell
+curl.exe http://localhost:3003/api/orders
+```
+
+**Note:** Order data is maintained in memory. It resets when the Order Service restarts.
 
 ## View Container Logs
 
-To check logs for all services:
+View logs for all services:
 
-```bash
+```powershell
 docker compose logs
 ```
 
-To follow logs continuously:
+Follow logs continuously:
 
-```bash
+```powershell
 docker compose logs -f
 ```
 
 ## Stop Services
 
-To stop all running services and remove the Compose network:
-
-```bash
+```powershell
 docker compose down
 ```
 
+This stops and removes the containers and the Compose-created network.
+
+## Screenshots
+
+### Docker Containers
+
+![Docker Containers](screenshots/docker-containers.png)
+
+### Docker Desktop – Running Containers
+
+![Docker Desktop Containers](screenshots/docker-desktop-containers.png)
+
+### Health Checks – All Four Services
+
+![Health Checks](screenshots/health-checks.png)
+
+### Gateway API Testing
+
+![Gateway GET APIs](screenshots/gateway-get-apis.png)
+
+### Create Order – POST Request
+
+![Create Order POST](screenshots/create-order-post.png)
+
+### Order Details
+
+![Order Details](screenshots/order-details.png)
+
+### Verify Created Orders
+
+![Verify Order](screenshots/verify-order.png)
+
+### Docker Network
+
+![Docker Network](screenshots/docker-network.png)
+
 ## Conclusion
 
-Successfully containerized four Node.js microservices using Docker and configured Docker Compose for centralized container orchestration.
+Successfully containerized four Node.js microservices using Docker and configured Docker Compose for multi-container application management.
 
-Verified container status and tested individual microservice endpoints along with Gateway API routes.
+Verified the health status of all services, tested individual service APIs, validated Gateway routing, created orders through POST requests, and verified inter-container communication through the shared Docker bridge network.
 
-This project demonstrates practical knowledge of Dockerfile creation, image building, container deployment, Docker networking, and multi-container application management.
+This project demonstrates practical knowledge of Dockerfile creation, Docker image building, container deployment, Docker Compose, Docker networking, and microservices communication.
